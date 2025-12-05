@@ -1,0 +1,175 @@
+/* Zerodha Console Header Styles */
+.zerodha-header {
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    max-width: 100%;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #387ed1;
+    font-weight: 400;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+}
+
+.header-nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+}
+
+.header-nav-link {
+    color: #424242;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 20px 0;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    font-weight: 400;
+    display: inline-block;
+}
+
+.header-nav-link:hover {
+    color: #387ed1;
+}
+
+.header-nav-link.active {
+    color: #387ed1;
+    border-bottom-color: #387ed1;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.header-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #f0f0f0;
+}
+
+.header-user-id {
+    font-size: 14px;
+    color: #424242;
+    font-weight: 400;
+}
+
+.header-icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    color: #666;
+    font-size: 18px;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-icon-btn:hover {
+    color: #424242;
+}
+
+/* Sub Navigation */
+.zerodha-subnav {
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 32px;
+}
+
+.subnav-content {
+    display: flex;
+    gap: 32px;
+}
+
+.subnav-link {
+    color: #666;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+    display: inline-block;
+    transition: all 0.2s;
+    font-weight: 400;
+}
+
+.subnav-link:hover {
+    color: #424242;
+}
+
+.subnav-link.active {
+    color: #387ed1;
+    border-bottom-color: #387ed1;
+}
+
+/* Mobile Menu */
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: #666;
+    font-size: 24px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-main {
+        padding: 0 16px;
+    }
+
+    .header-nav {
+        display: none;
+    }
+
+    .mobile-menu-btn {
+        display: block;
+    }
+
+    .header-user-id {
+        display: none;
+    }
+
+    .subnav-content {
+        gap: 16px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .subnav-content::-webkit-scrollbar {
+        display: none;
+    }
+}

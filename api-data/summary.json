@@ -1,0 +1,66 @@
+{
+    "status": "success",
+    "data": {
+        "state": "SUCCESS",
+        "result": {
+            "charges": [
+                {
+                    "account_head": "Brokerage - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 340
+                },
+                {
+                    "account_head": "Exchange Transaction Charges - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 251.76674025000005
+                },
+                {
+                    "account_head": "Clearing Charges - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 0
+                },
+                {
+                    "account_head": "Central GST - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 0
+                },
+                {
+                    "account_head": "State GST - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 0
+                },
+                {
+                    "account_head": "Integrated GST - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 107.29422814500003
+                },
+                {
+                    "account_head": "Securities Transaction Tax - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 421
+                },
+                {
+                    "account_head": "SEBI Turnover Fees - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 0.7187174999999998
+                },
+                {
+                    "account_head": "Stamp Duty - Z",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 9
+                },
+                {
+                    "account_head": "IPFT",
+                    "cost_center": "NSE-F\u0026O - Z",
+                    "tax_amount": 3.5935874999999995
+                }
+            ],
+            "other_charges": 0,
+            "pnl": {
+                "realized_profit": 166301.25,
+                "unrealized_profit": -35340
+            }
+        },
+        "pagination": null
+    }
+}

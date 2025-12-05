@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zerodha Profile - Aman Krishnakant Pandey</title>
+    <link rel="icon" href="https://console.zerodha.com/static/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,500,600">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="header.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #387ed1 0%, #2c5aa0 100%);
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-name {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .user-id {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .info-value.highlight {
+            color: #387ed1;
+            font-weight: 600;
+        }
+
+        .margin-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .margin-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .margin-card.equity {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+        }
+
+        .margin-card.commodity {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffccbc 100%);
+        }
+
+        .margin-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            color: #444;
+        }
+
+        .margin-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .margin-item:last-child {
+            border-bottom: none;
+        }
+
+        .margin-label {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .margin-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .margin-value.primary {
+            font-size: 20px;
+            color: #387ed1;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            background: #387ed1;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .badge.secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .footer {
+            padding: 20px 40px;
+            background: #f8f9fa;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 24px;
+            }
+
+            .header {
+                padding: 32px 24px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .margin-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be injected by header.js -->
+
+    <div class="container">
+        <div class="profile-card">
+            <!-- Header Section -->
+            <div class="header">
+                <img src="https://s3.ap-south-1.amazonaws.com/zerodha-kite-blobs/avatars/pdXOf4WVlDtlprHfgaErraQvbov3CZ3E.png" 
+                     alt="Profile Avatar" 
+                     class="avatar">
+                <div class="user-name">Aman Krishnakant Pandey</div>
+                <div class="user-id">User ID: ZK0659</div>
+            </div>
+
+            <!-- Content Section -->
+            <div class="content">
+                <!-- Basic Information -->
+                <div class="section">
+                    <div class="section-title">Account Information</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Full Name</div>
+                            <div class="info-value highlight">Aman Krishnakant Pandey</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Short Name</div>
+                            <div class="info-value">Aman</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">afficiona4web@gmail.com</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">User Type</div>
+                            <div class="info-value">Individual Resident</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Broker</div>
+                            <div class="info-value">ZERODHA</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Demat Consent</div>
+                            <div class="info-value">Physical</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Margins Section -->
+                <div class="section">
+                    <div class="section-title">Available Margins</div>
+                    <div class="margin-cards">
+                        <!-- Equity Margin -->
+                        <div class="margin-card equity">
+                            <div class="margin-title">💰 Equity</div>
+                            <div class="margin-item">
+                                <div class="margin-label">Available Balance</div>
+                                <div class="margin-value primary">₹16,72,317.95</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Opening Balance</div>
+                                <div class="margin-value">₹21,20,942.20</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Cash</div>
+                                <div class="margin-value">₹21,20,942.20</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Utilized</div>
+                                <div class="margin-value">₹4,48,624.25</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Option Premium</div>
+                                <div class="margin-value">₹2,65,785.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Commodity Margin -->
+                        <div class="margin-card commodity">
+                            <div class="margin-title">📦 Commodity</div>
+                            <div class="margin-item">
+                                <div class="margin-label">Available Balance</div>
+                                <div class="margin-value primary">₹0.30</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Opening Balance</div>
+                                <div class="margin-value">₹0.30</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Cash</div>
+                                <div class="margin-value">₹0.30</div>
+                            </div>
+                            <div class="margin-item">
+                                <div class="margin-label">Utilized</div>
+                                <div class="margin-value">₹0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Section -->
+                <div class="section">
+                    <div class="section-title">Available Products</div>
+                    <div class="badges">
+                        <span class="badge">CNC</span>
+                        <span class="badge">NRML</span>
+                        <span class="badge">MIS</span>
+                        <span class="badge">BO</span>
+                        <span class="badge">CO</span>
+                        <span class="badge">MTF</span>
+                    </div>
+                </div>
+
+                <!-- Order Types Section -->
+                <div class="section">
+                    <div class="section-title">Order Types</div>
+                    <div class="badges">
+                        <span class="badge secondary">MARKET</span>
+                        <span class="badge secondary">LIMIT</span>
+                        <span class="badge secondary">SL</span>
+                        <span class="badge secondary">SL-M</span>
+                    </div>
+                </div>
+
+                <!-- Exchanges Section -->
+                <div class="section">
+                    <div class="section-title">Enabled Exchanges</div>
+                    <div class="badges">
+                        <span class="badge">MF</span>
+                        <span class="badge">BFO</span>
+                        <span class="badge">NFO</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                Data fetched from Zerodha Kite API via MCP
+            </div>
+        </div>
+    </div>
+    
+    <script src="header.js"></script>
+</body>
+</html>

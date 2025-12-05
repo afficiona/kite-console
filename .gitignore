@@ -1,0 +1,19 @@
+# SSL certificates
+*.pem
+key.pem
+cert.pem
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Server scripts
+https_server.py

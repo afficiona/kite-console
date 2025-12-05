@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&L report - Console</title>
+    <link rel="icon" href="https://console.zerodha.com/static/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,500,600">
+    <link rel="stylesheet" href="https://console.zerodha.com/static/fonts/console-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/vue2-datepicker@3.10.4/index.css">
+    <link rel="stylesheet" href="https://console.zerodha.com/static/css/chunk-e9b53a58.eceae825.css">
+    <link rel="stylesheet" href="https://console.zerodha.com/static/css/app.97f63f6d.css">
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="header.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/vue2-datepicker@3.10.4/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script type="module" src="indexed-cache.esm.min.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-042c43c5.f3a1d6f3.js"></script>
+    <script src="https://console.zerodha.com/static/js/app.42df1b3c.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-2e9fcfd2.28966b42.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-5d49cdca.3f4a1996.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-7e025ad5.3bca512d.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-e9b53a58.047c3abd.js"></script>
+    <script src="https://console.zerodha.com/static/js/chunk-vendors.6e4430de.js"></script>
+    <script src="https://console.zerodha.com/static/js/dashboard~pnl~portfolio~trades~verified.6009e0c3.js"></script>
+    <script src="https://console.zerodha.com/static/js/pnl.50b6df4c.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background-color: #f8f8f8;
+            color: #424242;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #424242;
+            margin-bottom: 4px;
+        }
+
+        .page-header .subtitle {
+            color: #888;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .filters-card {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 2px;
+            border: 1px solid #e6e6e6;
+            margin-bottom: 20px;
+        }
+
+        .filters-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 160px;
+        }
+
+        .filter-group label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group input[type="date"],
+        .filter-group select {
+            padding: 8px 10px;
+            border: 1px solid #d6d6d6;
+            border-radius: 2px;
+            font-size: 13px;
+            color: #424242;
+            background: white;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .filter-group input[type="date"]:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #387ed1;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 2px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #387ed1;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2c68b2;
+        }
+
+        .btn-primary:disabled {
+            background: #bbb;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #666;
+            border: 1px solid #d6d6d6;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f8f8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #387ed1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 2px;
+            border: 1px solid #e6e6e6;
+        }
+
+        .summary-card-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .summary-card-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #424242;
+        }
+
+        .summary-card-value.positive {
+            color: #00a652;
+        }
+
+        .summary-card-value.negative {
+            color: #eb5b3c;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 2px;
+            border: 1px solid #e6e6e6;
+            overflow: hidden;
+            display: none;
+        }
+
+        .results-card.show {
+            display: block;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead {
+            background-color: #f8f8f8;
+            border-bottom: 1px solid #e6e6e6;
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th.text-right {
+            text-align: right;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f5f5f5;
+            color: #424242;
+            font-size: 12px;
+        }
+
+        td.text-right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .instrument-name {
+            font-weight: 500;
+            color: #387ed1;
+            cursor: pointer;
+        }
+
+        .instrument-name:hover {
+            text-decoration: underline;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 2px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .type-buy {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .type-sell {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .type-neutral {
+            background-color: #e2e3e5;
+            color: #6c757d;
+        }
+
+        .positive {
+            color: #00a652;
+        }
+
+        .negative {
+            color: #eb5b3c;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 16px 24px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .summary-stats {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Fix for icon fonts */
+        .icon {
+            display: inline-block;
+            font-style: normal;
+            font-variant: normal;
+            text-rendering: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Fallback icons for all icon types */
+        .icon-arrow-right::before {
+            content: "→";
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .icon-download::before {
+            content: "⬇";
+            font-size: 14px;
+        }
+
+        .icon-search::before {
+            content: "🔍";
+            font-size: 14px;
+        }
+
+        .icon-times::before {
+            content: "×";
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .icon-info::before {
+            content: "ⓘ";
+            font-size: 14px;
+        }
+
+        .icon-clock::before {
+            content: "🕐";
+            font-size: 14px;
+        }
+
+        /* Ensure icon font is loaded */
+        @font-face {
+            font-family: 'console-icons';
+            src: url('https://console.zerodha.com/static/fonts/console-icons.woff2') format('woff2'),
+                 url('https://console.zerodha.com/static/fonts/console-icons.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        .icon[class*="icon-"]::before {
+            font-family: 'console-icons' !important;
+            speak: none;
+            font-style: normal;
+            font-weight: normal;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+        }
+
+        /* Fix charges breakdown image */
+        .charges-breakdown-img {
+            width: 15px !important;
+            height: auto !important;
+            vertical-align: middle;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .charges-breakdown-img:hover {
+            opacity: 1;
+        }
+
+        /* Hide header section */
+        .injected-header {
+            display: none !important;
+        }
+
+        /* Add spacing to date picker calendar icon */
+        .mx-datepicker .mx-input-wrapper .mx-icon-calendar {
+            margin-left: 8px !important;
+        }
+
+        .mx-datepicker .mx-input {
+            padding-right: 35px !important;
+        }
+
+        /* Loader spinner for submit button */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .btn-loading .icon {
+            display: none;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spinner 0.6s linear infinite;
+        }
+
+        @keyframes spinner {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div id="app"><div class="injected-header"><div class="wrapper"><div class="header-right menu-closed"><a href="https://kite.zerodha.com/dashboard" class="logo"><img src="https://console.zerodha.com/static/images/logo.svg"></a> <a href="#" class="toggle-mobile-menu"><div id="nav-icon4"><span></span> <span></span> <span></span></div></a> <div class="app-nav hide-on-mobile"><a href="https://kite.zerodha.com/dashboard" class=""><span>Dashboard</span></a> <a href="" class="dropdown-label reports-label router-link-active"><span class="reports-id">Reports</span></a> <a href="https://kite.zerodha.com/funds" class="dropdown-label funds-label"><span class="funds-id">Funds</span></a> <a href="https://console.zerodha.com/account" class=""><span>Account</span></a></div> <div class="right-nav hide-on-mobile"><div class="user-nav perspective"><a href="" class="dropdown-label user-id"><div id="avatar-17" class="profile-avatar"><img src="https://s3.ap-south-1.amazonaws.com/zerodha-kite-blobs/avatars/pdXOf4WVlDtlprHfgaErraQvbov3CZ3E.png" height="25" width="25" class="avatar" style="width: 25px; height: 25px; border-radius: 50%;"></div> <span id="userDetails" name="Aman">ZK0659</span></a></div></div></div></div></div> 
+
+<div class="wrapper"><div class="page-content "><div class="page-container pnl"><h1><img src="https://console.zerodha.com/static/images/bar-chart.svg" class="pnl-head-icon">P&amp;L</h1> <hr class="header-hr"> 
+
+<div><div class="section input-heatmap-section"><form><div class="inputcontainer row"><div class="two columns su-input-group su-static-label"><label class="su-input-label">Segment</label> <select id="segment"><option value="" disabled>Select segment</option> <option value="EQ">Equity</option> <option value="FO">Futures &amp; Options</option> <option value="CDS">Currency</option> <option value="COM">Commodity</option> <option value="MF">Mutual funds</option></select></div> 
+
+<div class="two columns su-input-group su-static-label"><label class="su-input-label">P&amp;L</label> <select id="pnlType"><option value="" disabled>Select view</option> <option value="combined">Combined</option> <option value="realized">Realised P&amp;L</option> <option value="unrealized">Unrealised P&amp;L</option></select></div> 
+
+<div class="two columns"><div class="su-input-group su-static-label"><label class="su-input-label">Symbol</label> <input type="text" placeholder="eg: INFY" id="symbol" maxlength="25"></div></div> 
+
+<div class="two-half columns su-input-group su-static-label"><label class="su-input-label">Date range</label> 
+    <date-picker 
+        id="dateRange" 
+        v-model="dateRange" 
+        range 
+        placeholder="Select range"
+        format="DD MMM YYYY"
+        value-type="date"
+        :clearable="false"
+        confirm
+        :disabled-date="disabledDate"
+    ></date-picker>
+</div> 
+
+<div class="one columns"><label>&nbsp;</label><br> <button type="submit" class="btn-blue" id="fetchBtn"><span class="icon icon-arrow-right"></span></button></div></div></form> 
+
+<div class="section text-center" id="initialState" style="margin-top: 60px;"><div class="state-process-container"><div class="state-process"><img src="https://console.zerodha.com/static/images/init.svg"> <h3 id="initialStateTitle">Build a report</h3> <p id="initialStateText">Use the above form to generate a report</p></div></div></div>
+
+    <div id="pnlHeatmapContainer" style="display: none; margin-top: 60px;"></div>
+    <div id="pnlSummaryContainer" style="display: none;"></div>
+    <div id="pnlTableContainer" style="display: none;"></div>
+
+    <script>
+        let database = null;
+        let allPnlData = [];
+        let currentPage = 1;
+        const rowsPerPage = 15;
+
+        // Load database once
+        fetch('api-data/database.json')
+            .then(response => response.json())
+            .then(data => {
+                database = data;
+                console.log('Database loaded:', database.metadata);
+                // Initialize with default view
+                loadDefaultView();
+            })
+            .catch(error => {
+                console.error('Error loading database:', error);
+            });
+
+        function loadDefaultView() {
+            // Don't load anything by default - wait for user to submit form
+            // The initial state is shown by default
+        }
+
+        function queryDatabase(startDate, endDate, segment = null, symbol = null) {
+            if (!database) return [];
+            
+            const results = [];
+            const dailyTrades = database.daily_trades;
+            
+            Object.keys(dailyTrades).forEach(date => {
+                // Check date range
+                if (startDate && date < startDate) return;
+                if (endDate && date > endDate) return;
+                
+                const dayData = dailyTrades[date];
+                dayData.trades.forEach(trade => {
+                    // Filter by segment
+                    if (segment && trade.segment !== segment) return;
+                    // Filter by symbol
+                    if (symbol && !trade.tradingsymbol.toUpperCase().includes(symbol.toUpperCase())) return;
+                    
+                    results.push({
+                        ...trade,
+                        date: date
+                    });
+                });
+            });
+            
+            return results;
+        }
+
+        function loadSummary(startDate = null, endDate = null, segment = null) {
+            const trades = queryDatabase(startDate, endDate, segment);
+            
+            let totalRealizedProfit = 0;
+            let totalCharges = 0;
+            let totalUnrealizedProfit = 0;
+            
+            trades.forEach(trade => {
+                totalRealizedProfit += trade.realized_profit;
+                totalCharges += trade.charges;
+                totalUnrealizedProfit += trade.unrealized_profit;
+            });
+            
+            const otherCharges = 0; // Can be calculated if needed
+            const netRealisedPnL = totalRealizedProfit - totalCharges - otherCharges;
+            
+            // Fetch and inject P&L summary
+            fetch('pnl-summary.html')
+                .then(response => response.text())
+                .then(summaryHtml => {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = summaryHtml;
+                    
+                    // Helper functions
+                    const formatCompact = (value) => {
+                        const absValue = Math.abs(value);
+                        if (absValue >= 100000) {
+                            return (value / 100000).toFixed(2) + 'L';
+                        } else if (absValue >= 1000) {
+                            return (value / 1000).toFixed(2) + 'k';
+                        }
+                        return value.toFixed(2);
+                    };
+                    
+                    const formatFull = (value) => {
+                        return '₹' + value.toLocaleString('en-IN', { 
+                            minimumFractionDigits: 2, 
+                            maximumFractionDigits: 2 
+                        });
+                    };
+                    
+                    // Update Realised P&L
+                    const realisedH1 = tempDiv.querySelector('.four.columns:nth-child(1) h1');
+                    const realisedSign = totalRealizedProfit >= 0 ? '+' : '-';
+                    realisedH1.className = totalRealizedProfit >= 0 ? 'pos' : 'neg';
+                    realisedH1.setAttribute('data-balloon', formatFull(totalRealizedProfit));
+                    realisedH1.querySelector('span').textContent = realisedSign + formatCompact(Math.abs(totalRealizedProfit));
+                    
+                    // Update Charges & taxes
+                    const chargesH1 = tempDiv.querySelector('.four.columns:nth-child(2) h1');
+                    chargesH1.setAttribute('data-balloon', formatFull(totalCharges));
+                    chargesH1.textContent = formatCompact(totalCharges);
+                    
+                    // Update Other credits & debits
+                    const otherH1 = tempDiv.querySelector('.four.columns:nth-child(3) h1');
+                    otherH1.setAttribute('data-balloon', otherCharges.toString());
+                    otherH1.textContent = otherCharges.toString();
+                    
+                    // Update Net realised P&L
+                    const netH1 = tempDiv.querySelector('.three.columns h1');
+                    const netSign = netRealisedPnL >= 0 ? '+' : '-';
+                    netH1.className = netRealisedPnL >= 0 ? 'pos' : 'neg';
+                    netH1.setAttribute('data-balloon', formatFull(netRealisedPnL));
+                    netH1.querySelector('span').textContent = netSign + formatCompact(Math.abs(netRealisedPnL));
+                    
+                    // Update Unrealised P&L
+                    const unrealisedH1 = tempDiv.querySelector('.two.columns h1');
+                    const unrealisedSign = totalUnrealizedProfit >= 0 ? '+' : '';
+                    unrealisedH1.className = totalUnrealizedProfit >= 0 ? 'pos' : 'neg';
+                    unrealisedH1.setAttribute('data-balloon', formatFull(totalUnrealizedProfit));
+                    unrealisedH1.querySelector('span').textContent = unrealisedSign + formatCompact(Math.abs(totalUnrealizedProfit));
+                    
+                    // Inject into summary container
+                    const summaryContainer = document.getElementById('pnlSummaryContainer');
+                    if (summaryContainer) {
+                        summaryContainer.innerHTML = tempDiv.innerHTML;
+                        summaryContainer.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading P&L summary:', error);
+                });
+        }
+
+        function loadHeatmap(startDate = '2025-01-01', endDate = '2025-12-31') {
+            const trades = queryDatabase(startDate, endDate);
+            
+            // Group by date
+            const pnlByDate = {};
+            trades.forEach(trade => {
+                if (!pnlByDate[trade.date]) {
+                    pnlByDate[trade.date] = 0;
+                }
+                pnlByDate[trade.date] += trade.realized_profit;
+            });
+            
+            fetch('pnl-heatmap.html')
+                .then(response => response.text())
+                .then(heatmapHtml => {
+                    // Inject into heatmap container
+                    const heatmapContainer = document.getElementById('pnlHeatmapContainer');
+                    if (heatmapContainer) {
+                        heatmapContainer.innerHTML = heatmapHtml;
+                        heatmapContainer.style.display = 'block';
+                    }
+
+                    // Generate calendar heatmap SVG
+                    const svg = document.getElementById('heatmap_svg');
+                    if (!svg) {
+                        console.error('SVG element not found');
+                        return;
+                    }
+                    
+                    // Create tooltip element
+                    let tooltip = document.getElementById('heatmap-tooltip');
+                    if (!tooltip) {
+                        tooltip = document.createElement('div');
+                        tooltip.id = 'heatmap-tooltip';
+                        tooltip.style.cssText = `
+                            position: absolute;
+                            background: white;
+                            border: 1px solid #ddd;
+                            border-radius: 4px;
+                            padding: 8px 12px;
+                            font-size: 12px;
+                            pointer-events: none;
+                            opacity: 0;
+                            transition: opacity 0.2s;
+                            z-index: 1000;
+                            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                            white-space: nowrap;
+                        `;
+                        document.body.appendChild(tooltip);
+                    }
+                    
+                    const cellSize = 15;
+                    const cellGap = 2;
+                    const cellSpacing = cellSize + cellGap;
+                    const monthGap = 8;
+                    let xPos = 10;
+                    
+                    // Process each month separately
+                    for (let month = 0; month < 12; month++) {
+                        const monthStart = new Date(2025, month, 1);
+                        const monthEnd = new Date(2025, month + 1, 0);
+                        const daysInMonth = monthEnd.getDate();
+                        const firstDayOfMonth = monthStart.getDay();
+                        
+                        // Add empty cells before the first day
+                        if (month === 0 || firstDayOfMonth !== 0) {
+                            for (let i = 0; i < firstDayOfMonth; i++) {
+                                const yPos = 2 + (i * 17);
+                                const emptyRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                                emptyRect.setAttribute('class', 'day-cell empty');
+                                emptyRect.setAttribute('width', cellSize);
+                                emptyRect.setAttribute('height', cellSize);
+                                emptyRect.setAttribute('fill', 'transparent');
+                                emptyRect.setAttribute('x', xPos);
+                                emptyRect.setAttribute('y', yPos);
+                                svg.appendChild(emptyRect);
+                            }
+                        }
+                        
+                        let dayOfWeek = firstDayOfMonth;
+                        
+                        // Add all days in the month
+                        for (let day = 1; day <= daysInMonth; day++) {
+                            const currentDate = new Date(2025, month, day);
+                            // Format date locally to avoid timezone issues
+                            const year = currentDate.getFullYear();
+                            const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
+                            const dayStr = String(currentDate.getDate()).padStart(2, '0');
+                            const dateStr = `${year}-${monthStr}-${dayStr}`;
+                            const pnlValue = pnlByDate[dateStr] || 0;
+                            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+                            
+                            let fillColor = '#f4f4f4';
+                            if (pnlValue > 0) {
+                                fillColor = '#2ed573';
+                            } else if (pnlValue < 0) {
+                                fillColor = '#ff4757';
+                            }
+                            
+                            const yPos = 2 + (dayOfWeek * 17);
+                            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                            rect.setAttribute('class', 'day-cell');
+                            rect.setAttribute('width', cellSize);
+                            rect.setAttribute('height', cellSize);
+                            rect.setAttribute('cursor', 'pointer');
+                            rect.setAttribute('border-radius', '2px');
+                            rect.setAttribute('fill', fillColor);
+                            rect.setAttribute('date', currentDate.toString());
+                            rect.setAttribute('data-weekend', isWeekend ? 'true' : 'false');
+                            rect.setAttribute('x', xPos);
+                            rect.setAttribute('y', yPos);
+                            
+                            // Add tooltip
+                            (function(pnl, weekend, date) {
+                                rect.addEventListener('mouseenter', function(e) {
+                                    const dateString = date.toLocaleDateString('en-US', { 
+                                        month: 'short', 
+                                        day: 'numeric', 
+                                        year: 'numeric'
+                                    });
+                                    
+                                    let tooltipContent = '';
+                                    if (pnl !== 0) {
+                                        const sign = pnl > 0 ? '' : '-';
+                                        tooltipContent = `<div style="font-weight: 500;">Gross realised P&L on ${dateString}: ${sign}${Math.abs(pnl).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>`;
+                                    } else {
+                                        tooltipContent = `<div style="color: #666;">No data on ${dateString}</div>`;
+                                    }
+                                    
+                                    tooltip.innerHTML = tooltipContent;
+                                    tooltip.style.opacity = '1';
+                                });
+                                
+                                rect.addEventListener('mousemove', function(e) {
+                                    tooltip.style.left = (e.pageX + 10) + 'px';
+                                    tooltip.style.top = (e.pageY - 40) + 'px';
+                                });
+                                
+                                rect.addEventListener('mouseleave', function() {
+                                    tooltip.style.opacity = '0';
+                                });
+                            })(pnlValue, isWeekend, currentDate);
+                            
+                            svg.appendChild(rect);
+                            
+                            if (dayOfWeek === 6) {
+                                xPos += cellSpacing;
+                                dayOfWeek = 0;
+                            } else {
+                                dayOfWeek++;
+                            }
+                        }
+                        
+                        if (dayOfWeek !== 0) {
+                            xPos += cellSpacing;
+                        }
+                        
+                        xPos += monthGap;
+                    }
+                    
+                    console.log('Heatmap calendar generated with', svg.querySelectorAll('.day-cell').length, 'days');
+                    
+                    // Update date range label
+                    const dateRangeLabel = document.getElementById('date_fetched_label');
+                    if (dateRangeLabel) {
+                        dateRangeLabel.textContent = `${startDate} to ${endDate}`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading heatmap:', error);
+                });
+        }
+
+        function loadTable(startDate = null, endDate = null, segment = null, page = 1, symbol = null) {
+            const trades = queryDatabase(startDate, endDate, segment, symbol);
+            
+            // Group trades by symbol
+            const groupedTrades = {};
+            trades.forEach(trade => {
+                const symbol = trade.tradingsymbol;
+                if (!groupedTrades[symbol]) {
+                    groupedTrades[symbol] = {
+                        tradingsymbol: symbol,
+                        segment: trade.segment,
+                        quantity: 0,
+                        buy_value: 0,
+                        sell_value: 0,
+                        realized_profit: 0,
+                        unrealized_profit: 0,
+                        trades_count: 0
+                    };
+                }
+                
+                groupedTrades[symbol].quantity += trade.quantity;
+                groupedTrades[symbol].buy_value += trade.buy_value;
+                groupedTrades[symbol].sell_value += trade.sell_value;
+                groupedTrades[symbol].realized_profit += trade.realized_profit;
+                groupedTrades[symbol].unrealized_profit += trade.unrealized_profit;
+                groupedTrades[symbol].trades_count++;
+            });
+            
+            // Convert to array and calculate averages
+            allPnlData = Object.values(groupedTrades).map(item => ({
+                ...item,
+                buy_average: item.buy_value / item.quantity,
+                sell_average: item.sell_value / item.quantity,
+                realized_profit_percentage: (item.realized_profit / item.buy_value) * 100,
+                unrealized_profit_percentage: (item.unrealized_profit / item.buy_value) * 100
+            }));
+            
+            const totalRecords = allPnlData.length;
+            const totalPages = Math.ceil(totalRecords / rowsPerPage);
+            const startIndex = (page - 1) * rowsPerPage;
+            const endIndex = Math.min(startIndex + rowsPerPage, totalRecords);
+            const pageData = allPnlData.slice(startIndex, endIndex);
+            
+            const paginationInfo = {
+                page: page,
+                per_page: rowsPerPage,
+                total_pages: totalPages,
+                total: totalRecords
+            };
+            
+            fetch('pnl-table.html')
+                .then(response => response.text())
+                .then(tableHtml => {
+                    // Inject into table container
+                    const tableContainer = document.getElementById('pnlTableContainer');
+                    if (tableContainer) {
+                        tableContainer.innerHTML = tableHtml;
+                        tableContainer.style.display = 'block';
+                    }
+                    
+                    renderTable(paginationInfo, pageData);
+                    setupPagination(paginationInfo, startDate, endDate, segment, symbol);
+                    setupDownloadButton(startDate, endDate, segment, symbol);
+                })
+                .catch(error => {
+                    console.error('Error loading table:', error);
+                });
+        }
+
+        function renderTable(pagination, pageData) {
+            const tbody = document.querySelector('#pnl_table tbody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = ''; // Clear existing rows
+            
+            // Use pagination info from API
+            const currentPage = pagination.page;
+            const perPage = pagination.per_page;
+            const totalRows = pagination.total;
+            const totalPages = pagination.total_pages;
+            
+            // Calculate displayed rows
+            const startRow = (currentPage - 1) * perPage + 1;
+            const endRow = Math.min(startRow + pageData.length - 1, totalRows);
+            
+            // Update pagination info
+            const paginateInfo = document.querySelector('.paginate-info');
+            if (paginateInfo) {
+                paginateInfo.textContent = 
+                    `Showing page ${currentPage} (rows ${startRow} - ${endRow} out of ${totalRows})`;
+            }
+            
+            // Helper function to format currency
+            const formatCurrency = (value) => {
+                return value.toLocaleString('en-IN', { 
+                    minimumFractionDigits: 2, 
+                    maximumFractionDigits: 2 
+                });
+            };
+            
+            // Helper function to format P&L
+            const formatPnL = (value, percentage) => {
+                if (value === 0 || isNaN(value)) return '<td class="text-light-grey"> – </td>';
+                const formattedValue = formatCurrency(Math.abs(value));
+                const formattedPercentage = Math.abs(percentage).toFixed(2);
+                const className = value > 0 ? 'pos' : 'neg';
+                const sign = value > 0 ? '' : '-';
+                return `<td class="${className}">${sign}${formattedValue}<span>${sign}${formattedPercentage}%</span></td>`;
+            };
+            
+            // Generate table rows for page data
+            pageData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td class="table-border text-left symbol-class">
+                        ${item.tradingsymbol}
+                    </td>
+                    <td class="table-border">${item.quantity}</td>
+                    <td>${item.buy_average > 0 ? formatCurrency(item.buy_average) : '–'}</td>
+                    <td class="table-border">${item.buy_value > 0 ? formatCurrency(item.buy_value) : '–'}</td>
+                    <td>${item.sell_average > 0 ? formatCurrency(item.sell_average) : '–'}</td>
+                    <td class="table-border">${item.sell_value > 0 ? formatCurrency(item.sell_value) : '–'}</td>
+                    ${formatPnL(item.realized_profit, item.realized_profit_percentage)}
+                    ${formatPnL(item.unrealized_profit, item.unrealized_profit_percentage)}
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function setupPagination(pagination, startDate, endDate, segment, symbol) {
+            const totalPages = pagination.total_pages;
+            const currentPage = pagination.page;
+            const paginationUl = document.querySelector('.pagination');
+            if (!paginationUl) return;
+            
+            paginationUl.innerHTML = '';
+            
+            // Previous button
+            const prevLi = document.createElement('li');
+            prevLi.setAttribute('data-v-82963a40', '');
+            prevLi.className = currentPage === 1 ? 'disabled' : '';
+            prevLi.innerHTML = `<a data-v-82963a40="" tabindex="${currentPage === 1 ? '-1' : '0'}">Prev</a>`;
+            if (currentPage > 1) {
+                prevLi.addEventListener('click', () => {
+                    loadTable(startDate, endDate, segment, currentPage - 1, symbol);
+                });
+            }
+            paginationUl.appendChild(prevLi);
+            
+            // Calculate page range to display (show max 10 page numbers)
+            const maxPagesToShow = 10;
+            let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+            let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+            
+            // Adjust start page if we're near the end
+            if (endPage - startPage < maxPagesToShow - 1) {
+                startPage = Math.max(1, endPage - maxPagesToShow + 1);
+            }
+            
+            // First page if not in range
+            if (startPage > 1) {
+                const firstLi = document.createElement('li');
+                firstLi.setAttribute('data-v-82963a40', '');
+                firstLi.innerHTML = `<a data-v-82963a40="" tabindex="0">1</a>`;
+                firstLi.addEventListener('click', () => {
+                    loadTable(startDate, endDate, segment, 1, symbol);
+                });
+                paginationUl.appendChild(firstLi);
+                
+                if (startPage > 2) {
+                    const ellipsisLi = document.createElement('li');
+                    ellipsisLi.setAttribute('data-v-82963a40', '');
+                    ellipsisLi.className = 'disabled';
+                    ellipsisLi.innerHTML = `<span data-v-82963a40="">...</span>`;
+                    paginationUl.appendChild(ellipsisLi);
+                }
+            }
+            
+            // Page numbers
+            for (let i = startPage; i <= endPage; i++) {
+                const pageLi = document.createElement('li');
+                pageLi.setAttribute('data-v-82963a40', '');
+                pageLi.className = i === currentPage ? 'active' : '';
+                pageLi.innerHTML = `<a data-v-82963a40="" tabindex="0">${i}</a>`;
+                if (i !== currentPage) {
+                    pageLi.addEventListener('click', () => {
+                        loadTable(startDate, endDate, segment, i, symbol);
+                    });
+                }
+                paginationUl.appendChild(pageLi);
+            }
+            
+            // Last page if not in range
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsisLi = document.createElement('li');
+                    ellipsisLi.setAttribute('data-v-82963a40', '');
+                    ellipsisLi.className = 'disabled';
+                    ellipsisLi.innerHTML = `<span data-v-82963a40="">...</span>`;
+                    paginationUl.appendChild(ellipsisLi);
+                }
+                
+                const lastLi = document.createElement('li');
+                lastLi.setAttribute('data-v-82963a40', '');
+                lastLi.innerHTML = `<a data-v-82963a40="" tabindex="0">${totalPages}</a>`;
+                lastLi.addEventListener('click', () => {
+                    loadTable(startDate, endDate, segment, totalPages, symbol);
+                });
+                paginationUl.appendChild(lastLi);
+            }
+            
+            // Next button
+            const nextLi = document.createElement('li');
+            nextLi.setAttribute('data-v-82963a40', '');
+            nextLi.className = currentPage === totalPages ? 'disabled' : '';
+            nextLi.innerHTML = `<a data-v-82963a40="" tabindex="${currentPage === totalPages ? '-1' : '0'}">Next</a>`;
+            if (currentPage < totalPages) {
+                nextLi.addEventListener('click', () => {
+                    loadTable(startDate, endDate, segment, currentPage + 1, symbol);
+                });
+            }
+            paginationUl.appendChild(nextLi);
+        }
+
+        function setupDownloadButton(startDate, endDate, segment, symbol) {
+            const downloadBtn = document.querySelector('.table-download');
+            if (!downloadBtn) return;
+            
+            // Remove previous event listener by cloning
+            const newDownloadBtn = downloadBtn.cloneNode(true);
+            downloadBtn.parentNode.replaceChild(newDownloadBtn, downloadBtn);
+            
+            newDownloadBtn.addEventListener('click', () => {
+                // Get all filtered data (not just current page)
+                const trades = queryDatabase(startDate, endDate, segment, symbol);
+                
+                // Group trades by symbol (same logic as loadTable)
+                const groupedTrades = {};
+                trades.forEach(trade => {
+                    const symbol = trade.tradingsymbol;
+                    if (!groupedTrades[symbol]) {
+                        groupedTrades[symbol] = {
+                            tradingsymbol: symbol,
+                            segment: trade.segment,
+                            quantity: 0,
+                            buy_value: 0,
+                            sell_value: 0,
+                            realized_profit: 0,
+                            unrealized_profit: 0,
+                            trades_count: 0
+                        };
+                    }
+                    
+                    groupedTrades[symbol].quantity += trade.quantity;
+                    groupedTrades[symbol].buy_value += trade.buy_value;
+                    groupedTrades[symbol].sell_value += trade.sell_value;
+                    groupedTrades[symbol].realized_profit += trade.realized_profit;
+                    groupedTrades[symbol].unrealized_profit += trade.unrealized_profit;
+                    groupedTrades[symbol].trades_count++;
+                });
+                
+                // Convert to array and calculate averages
+                const exportData = Object.values(groupedTrades).map(item => ({
+                    'Symbol': item.tradingsymbol,
+                    'Segment': item.segment,
+                    'Quantity': item.quantity,
+                    'Buy Avg': (item.buy_value / item.quantity).toFixed(2),
+                    'Buy Value': item.buy_value.toFixed(2),
+                    'Sell Avg': (item.sell_value / item.quantity).toFixed(2),
+                    'Sell Value': item.sell_value.toFixed(2),
+                    'Realised P&L': item.realized_profit.toFixed(2),
+                    'Realised P&L %': ((item.realized_profit / item.buy_value) * 100).toFixed(2),
+                    'Unrealised P&L': item.unrealized_profit.toFixed(2),
+                    'Unrealised P&L %': ((item.unrealized_profit / item.buy_value) * 100).toFixed(2),
+                    'Trades Count': item.trades_count
+                }));
+                
+                // Create workbook and worksheet
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(exportData);
+                
+                // Set column widths
+                ws['!cols'] = [
+                    { wch: 30 }, // Symbol
+                    { wch: 10 }, // Segment
+                    { wch: 10 }, // Quantity
+                    { wch: 12 }, // Buy Avg
+                    { wch: 15 }, // Buy Value
+                    { wch: 12 }, // Sell Avg
+                    { wch: 15 }, // Sell Value
+                    { wch: 15 }, // Realised P&L
+                    { wch: 15 }, // Realised P&L %
+                    { wch: 15 }, // Unrealised P&L
+                    { wch: 15 }, // Unrealised P&L %
+                    { wch: 12 }  // Trades Count
+                ];
+                
+                XLSX.utils.book_append_sheet(wb, ws, 'P&L Data');
+                
+                // Generate filename with date range
+                const filename = startDate && endDate 
+                    ? `PnL_Report_${startDate}_to_${endDate}.xlsx`
+                    : `PnL_Report_All.xlsx`;
+                
+                // Download file
+                XLSX.writeFile(wb, filename);
+            });
+        }
+
+        // Initialize Vue.js app for datepicker
+        const datePickerApp = new Vue({
+            el: '#dateRange',
+            data: {
+                dateRange: null
+            },
+            methods: {
+                disabledDate(date) {
+                    // Disable dates after today
+                    return date > new Date();
+                }
+            },
+            computed: {
+                formattedDateRange() {
+                    if (!this.dateRange || !this.dateRange.length) {
+                        return '';
+                    }
+                    const formatDate = (date) => {
+                        const d = new Date(date);
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                        return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+                    };
+                    return `${formatDate(this.dateRange[0])} to ${formatDate(this.dateRange[1])}`;
+                }
+            },
+            watch: {
+                dateRange(newVal) {
+                    if (newVal && newVal.length === 2) {
+                        console.log('Date range selected:', this.formattedDateRange);
+                    }
+                }
+            }
+        });
+
+        // Handle form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const segment = document.getElementById('segment').value;
+            const pnlType = document.getElementById('pnlType').value;
+            const symbol = document.getElementById('symbol').value.trim();
+            const dateRange = datePickerApp.dateRange;
+            
+            // Format dates (avoid timezone issues with toISOString)
+            let startDate = null;
+            let endDate = null;
+            
+            const formatDateLocal = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            
+            if (dateRange && dateRange.length === 2) {
+                startDate = formatDateLocal(dateRange[0]);
+                endDate = formatDateLocal(dateRange[1]);
+            }
+            
+            console.log('Form submitted:', { segment, pnlType, symbol, startDate, endDate });
+            
+            // Show loader on submit button
+            const fetchBtn = document.getElementById('fetchBtn');
+            fetchBtn.classList.add('btn-loading');
+            
+            // Show loading state
+            const initialState = document.getElementById('initialState');
+            const initialStateTitle = document.getElementById('initialStateTitle');
+            const initialStateText = document.getElementById('initialStateText');
+            const pnlSummaryContainer = document.getElementById('pnlSummaryContainer');
+            const pnlHeatmapContainer = document.getElementById('pnlHeatmapContainer');
+            const pnlTableContainer = document.getElementById('pnlTableContainer');
+            
+            // Show initial state with loading text
+            initialState.style.display = 'block';
+            initialStateTitle.textContent = 'Building the report...';
+            initialStateText.style.display = 'none';
+            
+            // Hide data sections
+            pnlSummaryContainer.style.display = 'none';
+            pnlHeatmapContainer.style.display = 'none';
+            pnlTableContainer.style.display = 'none';
+            
+            // After 3 seconds, hide loading and show data
+            setTimeout(() => {
+                // Remove loader from submit button
+                fetchBtn.classList.remove('btn-loading');
+                
+                // Hide initial state
+                initialState.style.display = 'none';
+                
+                // Reset initial state text for next submission
+                initialStateTitle.textContent = 'Build a report';
+                initialStateText.style.display = 'block';
+                
+                // Load all three sections with filters
+                if (startDate && endDate) {
+                    loadSummary(startDate, endDate, segment || null);
+                    loadHeatmap(startDate, endDate);
+                    loadTable(startDate, endDate, segment || null, 1, symbol || null);
+                } else {
+                    // If no date range selected, use defaults
+                    loadSummary(null, null, segment || null);
+                    loadHeatmap('2025-01-01', '2025-12-31');
+                    loadTable(null, null, segment || null, 1, symbol || null);
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
